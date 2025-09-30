@@ -1,0 +1,38 @@
+services:
+  ytdl_material:
+    image: tzahi12345/youtubedl-material:latest
+    restart: always
+    depends_on:
+      - ytdl-mongo-db
+    environment: 
+      ytdl_mongodb_connection_string: 'mongodb://ytdl-mongo-db:27017'
+      ytdl_use_local_db: 'false'
+      write_ytdl_config: 'true'
+    volumes:
+      - ./appdata:/app/appdata
+      - ./audio:/app/audio
+      - ./video:/app/video
+      - ./subscriptions:/app/subscriptions
+      - ./users:/app/users
+    ports:
+      - "1988:17442"
+
+  ytdl-mongo-db:
+    image: mongo:4.4.18
+    container_name: ytdl-mongo-db
+    logging:
+      driver: "none"
+    restart: always
+    volumes:
+      - ./db/:/data/db
+
+  duckdns:
+    image: lscr.io/linuxserver/duckdns:latest
+    container_name: duckdns
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+      - SUBDOMAINS=ytb2
+      - TOKEN=f1ce4e17-bd41-4d0e-a1b6-xxx
+    volumes:
+      - ./duckdns/config:/config
+    restart: unless-stopped
